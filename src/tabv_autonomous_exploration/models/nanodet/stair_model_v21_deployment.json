@@ -1,0 +1,15 @@
+{
+  "model": "nanodet-plus-m_320_stair-v21-priority.onnx",
+  "sha256": "0eb1ffa6645c3c355747b7c83640cdab5c045d05b0c9aac94606a6932699dfa1",
+  "input_size": [320, 320],
+  "classes": ["person", "cat", "dog", "stair"],
+  "recommended_stair_threshold": 0.47,
+  "validation": {
+    "stair_ap50": 0.839,
+    "stair_map_50_95": 0.621,
+    "precision": 0.855072463768116,
+    "recall": 0.7988394584139265,
+    "f1": 0.826
+  },
+  "note": "Open Images留出验证集指标；Gazebo和实机仍需单独验证。"
+}

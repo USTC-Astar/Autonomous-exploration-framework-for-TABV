@@ -1,0 +1,7 @@
+# 自动生成的 Gazebo 场景保留来源快照格式，不把缩进空行视为提交错误。
+src/sim/tabv_autonomous_exploration/worlds/*.world whitespace=-blank-at-eol
+
+# AWS RoboMaker 模型沿用上游导出器的 CRLF 与空白格式，按不可手工编辑的资产快照管理。
+src/sim/tabv_autonomous_exploration/models/**/meshes/*.DAE binary
+src/sim/tabv_autonomous_exploration/models/**/model.config binary
+src/sim/tabv_autonomous_exploration/models/**/model.sdf binary

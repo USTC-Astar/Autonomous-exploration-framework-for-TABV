@@ -1,0 +1,749 @@
+<launch>
+  <arg name="gui" default="true" />
+  <arg name="rviz" default="true" />
+  <arg name="autonomous_mapping" default="true" />
+  <arg name="world" default="$(find tabv_autonomous_exploration)/worlds/tabv_duplex.world" />
+  <arg name="x" default="-3.80" />
+  <arg name="y" default="0.0" />
+  <arg name="z" default="0.025" />
+  <arg name="yaw" default="0.0" />
+  <arg name="simulate_tof_driver" default="true" />
+  <arg name="tof_range_image_topic" default="/tof3d/range_image" />
+  <arg name="enable_semantic_perception" default="true" />
+  <arg name="nanodet_model" default="$(optenv NANODET_ONNX_MODEL)" />
+  <arg name="nanodet_class_names" default="person,cat,dog,stair" />
+  <!-- Gazebo 场景没有人或宠物；默认不让跨域误报删除静态墙面/楼梯点。 -->
+  <arg name="semantic_dynamic_filter_enabled" default="false" />
+
+  <!-- topology 场景及其家具模型均随当前包离线分发。 -->
+  <env name="GAZEBO_MODEL_PATH"
+      value="$(find tabv_autonomous_exploration)/models:$(optenv GAZEBO_MODEL_PATH)" />
+
+  <param name="/use_sim_time" value="true" />
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world)" />
+    <arg name="gui" value="false" />
+    <arg name="paused" value="false" />
+    <arg name="use_sim_time" value="true" />
+  </include>
+  <node if="$(arg gui)" name="gazebo_gui" pkg="gazebo_ros" type="gzclient"
+      launch-prefix="bash -c 'until rosservice info /gazebo/get_world_properties &gt;/dev/null 2&gt;&amp;1; do sleep 0.5; done; exec &quot;$0&quot; &quot;$@&quot;'" />
+
+  <param name="robot_description"
+      command="$(find xacro)/xacro $(find tabv_autonomous_exploration)/urdf/tabv_hybrid_robot.urdf.xacro enable_3d_sensors:=true enable_planar_drive:=false enable_rgb_camera:=$(arg enable_semantic_perception) enable_stereo_right:=false enable_visual_depth:=false enable_legacy_laser:=false" />
+  <node name="robot_state_publisher" pkg="robot_state_publisher"
+      type="robot_state_publisher" output="screen" />
+  <node name="spawn_tabv_hybrid_robot" pkg="tabv_autonomous_exploration"
+      type="spawn_tabv_robot.py" output="screen">
+    <param name="model_name" value="tabv_hybrid_robot" />
+    <param name="x" value="$(arg x)" />
+    <param name="y" value="$(arg y)" />
+    <param name="z" value="$(arg z)" />
+    <param name="yaw" value="$(arg yaw)" />
+  </node>
+
+  <node name="map_to_odom" pkg="tf2_ros" type="static_transform_publisher"
+      args="0 0 0 0 0 0 map odom" />
+  <node name="terrestrial_aerial_controller" pkg="tabv_autonomous_exploration"
+      type="terrestrial_aerial_controller.py" output="screen">
+    <param name="model_name" value="tabv_hybrid_robot" />
+    <param name="ground_z" value="$(arg z)" />
+    <param name="origin_world_x" value="$(arg x)" />
+    <param name="origin_world_y" value="$(arg y)" />
+    <param name="origin_world_z" value="$(arg z)" />
+    <param name="origin_world_yaw" value="$(arg yaw)" />
+    <rosparam param="ground_world_heights">[0.025, 3.025]</rosparam>
+    <param name="rate" value="35.0" />
+    <param name="max_ground_speed" value="1.10" />
+    <param name="max_ground_yaw_rate" value="1.30" />
+    <param name="max_flight_xy_speed" value="1.80" />
+    <param name="max_flight_z_speed" value="0.78" />
+    <param name="max_flight_yaw_rate" value="1.80" />
+    <param name="max_ground_accel" value="0.80" />
+    <param name="max_ground_decel" value="1.10" />
+    <param name="ground_control_authority_topic" value="/active_slam/control_enabled" />
+    <param name="max_flight_accel" value="1.50" />
+    <param name="max_vertical_accel" value="1.25" />
+    <param name="max_yaw_accel" value="3.20" />
+    <param name="flight_vertical_position_gain" value="2.60" />
+    <!-- 路径拐角允许带少量前进速度连续转弯，障碍停车距离保持不变。 -->
+    <param name="ground_heading_slow" value="0.90" />
+    <param name="ground_heading_stop" value="1.35" />
+    <param name="ground_heading_speed_scale" value="0.42" />
+    <param name="ground_heading_cosine_min_scale" value="0.38" />
+    <param name="front_slow_distance" value="0.62" />
+    <param name="front_stop_distance" value="0.31" />
+    <param name="ceiling_clearance" value="0.30" />
+    <!-- 下视 ToF 落地基线约 0.20 m；0.28 m 停车线等效保留约 8 cm 机体离地余量。 -->
+    <param name="floor_clearance" value="0.28" />
+    <param name="floor_clearance_recovery_speed" value="0.34" />
+    <param name="flight_omni_stop_distance" value="0.0" />
+  </node>
+
+  <!-- Gazebo 只模拟厂商驱动：把有序射线恢复成实机约定的 32FC1 径向距离数组。 -->
+  <node if="$(arg simulate_tof_driver)" name="simulated_tof_range_image"
+      pkg="tabv_autonomous_exploration" type="simulated_tof_range_image.py" output="screen">
+    <param name="input_topic" value="/block_laser_3d" />
+    <param name="output_topic" value="$(arg tof_range_image_topic)" />
+    <param name="width" value="40" />
+    <param name="height" value="30" />
+    <param name="horizontal_fov_deg" value="60.0" />
+    <param name="vertical_fov_deg" value="60.0" />
+    <param name="range_min" value="0.15" />
+    <param name="range_max" value="10.0" />
+  </node>
+
+  <!-- 实机和仿真从这里共用完全相同的数据链：径向米制数组 -> 组织点云。 -->
+  <node name="tof_range_image_decoder" pkg="tabv_autonomous_exploration"
+      type="tof_range_image_decoder.py" output="screen">
+    <param name="input_topic" value="$(arg tof_range_image_topic)" />
+    <param name="raw_output_topic" value="/tof3d/points_raw" />
+    <param name="filtered_output_topic" value="/tof3d/points_filtered" />
+    <param name="mapping_output_topic" value="/tof3d/points_unclassified" />
+    <param name="visualization_output_topic" value="/tof3d/return_visualization" />
+    <param name="visualization_scale" value="12" />
+    <param name="output_frame" value="laser3d_link" />
+    <param name="width" value="40" />
+    <param name="height" value="30" />
+    <param name="horizontal_fov_deg" value="60.0" />
+    <param name="vertical_fov_deg" value="60.0" />
+    <param name="range_min" value="0.15" />
+    <param name="range_max" value="10.0" />
+    <param name="mapping_max_range" value="6.0" />
+    <param name="base_neighbor_distance" value="0.06" />
+    <param name="neighbor_distance_scale" value="1.65" />
+    <param name="minimum_spatial_neighbors" value="1" />
+    <param name="far_minimum_spatial_neighbors" value="2" />
+    <param name="far_neighbor_distance" value="3.5" />
+  </node>
+  <node if="$(arg enable_semantic_perception)" name="nanodet_semantic_perception"
+      pkg="tabv_autonomous_exploration" type="nanodet_semantic_perception.py" output="screen">
+    <param name="image_topic" value="/stereo/left/image_raw" />
+    <param name="camera_info_topic" value="/stereo/left/camera_info" />
+    <param name="camera_frame" value="camera_optical_frame" />
+    <param name="input_cloud_topic" value="/tof3d/points_unclassified" />
+    <param name="static_cloud_topic" value="/points2" />
+    <param name="dynamic_cloud_topic" value="/semantic/dynamic_points" />
+    <param name="fixed_frame" value="odom" />
+    <param name="model_path" value="$(arg nanodet_model)" />
+    <param name="class_names" value="$(arg nanodet_class_names)" />
+    <rosparam param="dynamic_labels">[person, cat, dog]</rosparam>
+    <rosparam param="stair_labels">[stair, stairs, staircase]</rosparam>
+    <rosparam param="input_size">[320, 320]</rosparam>
+    <rosparam param="strides">[8, 16, 32, 64]</rosparam>
+    <param name="reg_max" value="7" />
+    <param name="inference_rate" value="5.0" />
+    <param name="opencv_threads" value="2" />
+    <param name="score_threshold" value="0.38" />
+    <param name="nms_threshold" value="0.50" />
+    <param name="maximum_detection_age" value="0.35" />
+    <param name="dynamic_filter_enabled" value="$(arg semantic_dynamic_filter_enabled)" />
+    <!-- 动态框会直接删除静态建图点，因此阈值必须比楼梯候选更保守。 -->
+    <param name="dynamic_min_confidence" value="0.65" />
+    <param name="stair_min_confidence" value="0.47" />
+    <param name="annotated_image_topic" value="/semantic/stair_detection_image" />
+    <!-- 自主复式重建必须真正加载语义模型，禁止路径写错后静默退化为纯ToF。 -->
+    <param name="model_required" value="true" />
+  </node>
+  <!-- 禁用视觉时保持原有实机点云接口，不让建图链路断开。 -->
+  <node unless="$(arg enable_semantic_perception)" name="semantic_cloud_passthrough"
+      pkg="topic_tools" type="relay" args="/tof3d/points_unclassified /points2" />
+  <node name="tof_planar_scan_projection" pkg="tabv_autonomous_exploration"
+      type="tof_planar_scan_projection.py" output="screen">
+    <!-- 安全避障保留单像素细障碍；多帧建图才使用空间一致性过滤后的 /points2。 -->
+    <param name="input_topic" value="/tof3d/points_raw" />
+    <param name="output_topic" value="/scan" />
+    <param name="bins" value="120" />
+    <param name="angle_min" value="-0.5235987756" />
+    <param name="angle_max" value="0.5235987756" />
+    <param name="range_min" value="0.15" />
+    <param name="range_max" value="10.0" />
+    <param name="scan_time" value="0.05" />
+    <param name="min_z" value="-0.06" />
+    <param name="max_z" value="0.30" />
+    <param name="interpolate_surfaces" value="true" />
+  </node>
+  <node name="sparse_tof_voxel_mapper" pkg="tabv_autonomous_exploration"
+      type="sparse_tof_voxel_mapper.py" output="screen">
+    <param name="fixed_frame" value="odom" />
+    <param name="input_topic" value="/points2" />
+    <param name="dynamic_input_topic" value="/semantic/dynamic_points" />
+    <param name="resolution" value="0.10" />
+    <param name="odom_topic" value="/odom" />
+    <param name="base_frame" value="base_footprint" />
+    <param name="tf_cache_seconds" value="90.0" />
+    <param name="tf_lookup_timeout" value="0.02" />
+    <param name="tf_fallback_max_age" value="0.40" />
+    <param name="odom_history_seconds" value="120.0" />
+    <param name="origin_x" value="-1.40" />
+    <param name="origin_y" value="-4.30" />
+    <param name="origin_z" value="-0.10" />
+    <param name="width" value="10.80" />
+    <param name="height" value="8.60" />
+    <param name="depth" value="5.95" />
+    <param name="hit_increment" value="4" />
+    <param name="occupied_threshold" value="4" />
+    <param name="minimum_hit_frames" value="2" />
+    <param name="occupied_neighbor_radius" value="1" />
+    <param name="minimum_occupied_neighbors" value="1" />
+    <param name="occupied_filter_iterations" value="1" />
+    <param name="persistent_score_threshold" value="10" />
+    <param name="persistent_hit_frames" value="4" />
+    <param name="persistent_occupied_neighbors" value="1" />
+    <param name="surface_gap_fill_cells" value="1" />
+    <!-- 非持久体素约 5 秒未再次命中后逐步衰减，真实墙面达到持久阈值后不会消失。 -->
+    <param name="decay_interval_frames" value="10" />
+    <param name="stale_hit_frames" value="50" />
+    <param name="decay_decrement" value="2" />
+    <param name="dynamic_hit_increment" value="5" />
+    <param name="dynamic_miss_decrement" value="3" />
+    <param name="dynamic_occupied_threshold" value="4" />
+    <param name="dynamic_minimum_hit_frames" value="1" />
+    <param name="dynamic_decay_interval_frames" value="2" />
+    <param name="dynamic_stale_hit_frames" value="8" />
+    <param name="dynamic_decay_decrement" value="4" />
+    <param name="point_stride" value="1" />
+    <param name="max_range" value="6.0" />
+    <param name="minimum_cloud_period" value="0.10" />
+    <param name="ray_step" value="0.12" />
+    <param name="publish_period" value="2.0" />
+    <rosparam param="ground_heights">[0.0, 3.0]</rosparam>
+    <param name="floor_hit_tolerance" value="0.14" />
+    <!-- 地面使用独立的可信补全层：至少两帧真实命中作为种子，只闭合被观察且
+         两侧均有地面支撑的小孔；墙脚膨胀区和已登记楼梯周围禁止推断。 -->
+    <param name="floor_completion_enabled" value="true" />
+    <param name="floor_completion_min_hit_frames" value="2" />
+    <param name="floor_completion_neighbor_radius_cells" value="3" />
+    <param name="floor_completion_min_neighbors" value="5" />
+    <param name="floor_completion_iterations" value="2" />
+    <param name="floor_completion_obstacle_clearance_cells" value="1" />
+    <param name="floor_completion_stair_exclusion_radius" value="0.85" />
+    <param name="registered_stair_hint_topic"
+        value="/duplex_mapping/registered_stair_hint" />
+    <param name="publish_default_projection" value="false" />
+    <param name="ground_min_z" value="0.03" />
+    <param name="ground_max_z" value="0.42" />
+    <param name="completion_topic" value="/duplex_mapping/completed" />
+    <param name="save_path" value="$(env HOME)/.ros/cat_tabv/self_voxel_map_duplex.npz" />
+  </node>
+
+  <node if="$(arg autonomous_mapping)" name="ground_frontier_explorer"
+      pkg="tabv_autonomous_exploration" type="ground_frontier_explorer.py" output="screen">
+    <param name="map_topic" value="/self_map/projected_map" />
+    <param name="coverage_map_topic" value="/self_map/coverage_map" />
+    <param name="map_frame" value="odom" />
+    <param name="odom_topic" value="/odom" />
+    <param name="free_threshold" value="25" />
+    <param name="occupied_threshold" value="60" />
+    <param name="inflate_radius" value="0.20" />
+    <param name="costmap_radius" value="0.34" />
+    <param name="relaxed_inflate_radius" value="0.14" />
+    <param name="relaxed_costmap_radius" value="0.26" />
+    <param name="unknown_cost_radius" value="0.18" />
+    <param name="min_frontier_cells" value="3" />
+    <param name="min_frontier_path_distance" value="0.45" />
+    <param name="frontier_gain_weight" value="3.0" />
+    <param name="frontier_distance_weight" value="0.32" />
+    <param name="sensor_horizontal_fov" value="1.0471975512" />
+    <param name="frontier_view_gain_weight" value="0.55" />
+    <param name="frontier_view_yaw_cost_weight" value="0.18" />
+    <!-- 地图更新只重算到同一个目标的路线；到达、明确不可达或安全超时前不换前沿。 -->
+    <param name="replan_interval" value="2.0" />
+    <param name="goal_commitment" value="60.0" />
+    <param name="hard_goal_commitment" value="true" />
+    <param name="goal_timeout" value="35.0" />
+    <param name="goal_timeout_time_factor" value="2.6" />
+    <param name="goal_timeout_overhead" value="10.0" />
+    <param name="goal_timeout_maximum" value="120.0" />
+    <param name="committed_goal_unreachable_limit" value="4" />
+    <param name="lookahead_distance" value="1.45" />
+    <param name="min_lookahead_distance" value="0.65" />
+    <param name="lookahead_time" value="1.25" />
+    <!-- 10 cm 栅格不要求底盘压到每个格中心；终点进入约四格范围即可探测。 -->
+    <param name="min_local_target_distance" value="0.28" />
+    <param name="goal_reached_distance" value="0.42" />
+    <param name="local_heading_hysteresis_weight" value="0.52" />
+    <param name="local_heading_switch_penalty" value="0.75" />
+    <param name="local_block_replan_delay" value="0.80" />
+    <param name="local_clear_hold" value="0.50" />
+    <param name="blocked_timeout" value="2.8" />
+    <param name="curvature_slow_angle" value="1.60" />
+    <param name="curvature_min_speed_scale" value="0.38" />
+    <param name="cruise_speed" value="0.78" />
+    <param name="min_drive_speed" value="0.28" />
+    <param name="max_angular_speed" value="1.20" />
+    <param name="turn_gain" value="2.15" />
+    <param name="in_place_turn_threshold" value="1.02" />
+    <param name="cmd_smoothing_enabled" value="true" />
+    <param name="max_linear_accel" value="0.55" />
+    <param name="max_linear_decel" value="1.00" />
+    <param name="max_angular_accel" value="2.40" />
+    <param name="ground_control_authority_topic" value="/active_slam/control_enabled" />
+    <param name="completion_min_runtime" value="70.0" />
+    <param name="completion_min_travel_distance" value="12.0" />
+    <param name="completion_min_known_cells" value="3000" />
+    <param name="completion_min_known_area" value="30.0" />
+    <param name="completion_max_interior_unknown" value="400" />
+    <rosparam param="completion_max_interior_unknown_by_floor">[400, 900]</rosparam>
+    <param name="completion_stable_seconds" value="10.0" />
+    <param name="completion_no_frontier_cycles" value="6" />
+    <!-- 10 cm 栅格下 80 个边界格约对应 0.8 m² 的离散墙角边缘；只有覆盖闭合、
+         内部未知达标且地图稳定后才忽略，避免为零散锯齿多跑数分钟。 -->
+    <param name="completion_max_residual_frontier_cells" value="80" />
+    <param name="finish_cartographer_on_complete" value="false" />
+    <param name="return_home_on_complete" value="false" />
+    <param name="release_cmd_on_completion" value="true" />
+    <param name="enable_flight_escape" value="true" />
+    <param name="unreachable_frontier_flight_enabled" value="true" />
+    <param name="unreachable_frontier_min_cycles" value="3" />
+    <param name="unreachable_frontier_min_distance" value="1.20" />
+    <param name="unreachable_frontier_blacklist_seconds" value="90.0" />
+    <param name="flight_escape_after_attempts" value="3" />
+    <param name="flight_escape_min_distance" value="1.20" />
+    <param name="flight_escape_max_distance" value="3.20" />
+    <param name="flight_escape_timeout" value="35.0" />
+    <param name="flight_escape_cooldown" value="45.0" />
+    <!-- 60 度 ToF 每 45 度停留一次；只在启动和每移动约 3 m 后做完整补扫。 -->
+    <param name="survey_heading_count" value="8" />
+    <param name="survey_turn_speed" value="0.82" />
+    <param name="survey_heading_dwell_seconds" value="0.22" />
+    <param name="survey_yaw_tolerance" value="0.10" />
+    <param name="survey_interval_distance" value="4.5" />
+    <param name="survey_unknown_radius" value="26" />
+    <param name="survey_min_unknown_gain" value="7" />
+    <param name="survey_max_incremental_headings" value="3" />
+    <rosparam param="ground_heights">[0.0, 3.0]</rosparam>
+  </node>
+
+  <node if="$(arg autonomous_mapping)" name="aerial_viewpoint_tsp_explorer"
+      pkg="tabv_autonomous_exploration" type="aerial_viewpoint_tsp_explorer.py" output="screen">
+    <param name="map_topic" value="/self_map/projected_map" />
+    <param name="odom_topic" value="/odom" />
+    <param name="ground_completion_topic" value="/active_slam/completed" />
+    <param name="obstacle_cloud_topic" value="/self_map/occupied_voxels" />
+    <!-- 水平移动使用0.85m低巡航高度；只有方向收益或遮挡达到门槛时，才在同一视点升到1.45m。 -->
+    <rosparam param="flight_altitudes">[0.85, 1.45]</rosparam>
+    <rosparam param="ground_heights">[0.0, 3.0]</rosparam>
+    <param name="obstacle_clearance" value="0.36" />
+    <param name="anchor_spacing" value="1.00" />
+    <param name="path_spacing" value="0.48" />
+    <!-- 选出的房间观察点全部进入 TSP；旧值 2 会隔一个跳一个，导致航线退化成少量局部升降。 -->
+    <param name="scan_anchor_stride" value="1" />
+    <!-- 8 个离散方向只是候选集；每个视点最多选择3个真正朝向未知区域的方向。 -->
+    <param name="scan_headings" value="8" />
+    <param name="directional_gain_enabled" value="true" />
+    <param name="directional_horizontal_fov" value="1.0471975512" />
+    <param name="directional_gain_range" value="4.50" />
+    <param name="directional_gain_ray_count" value="31" />
+    <param name="directional_maximum_candidates" value="320" />
+    <param name="directional_occupied_threshold" value="65" />
+    <param name="directional_minimum_new_area" value="0.18" />
+    <param name="directional_maximum_headings_per_anchor" value="3" />
+    <param name="directional_maximum_overlap_ratio" value="0.70" />
+    <param name="directional_minimum_route_area" value="1.20" />
+    <param name="adaptive_altitude_enabled" value="true" />
+    <param name="adaptive_altitude_minimum_gain_area" value="0.30" />
+    <param name="adaptive_altitude_strong_gain_area" value="1.80" />
+    <param name="adaptive_altitude_obstacle_radius" value="2.50" />
+    <param name="adaptive_altitude_minimum_obstacle_points" value="8" />
+    <param name="adaptive_altitude_minimum_obstacle_height_span" value="0.30" />
+    <param name="maximum_coverage_anchors" value="10" />
+    <param name="viewpoint_candidate_spacing" value="0.65" />
+    <param name="viewpoint_coverage_radius" value="2.80" />
+    <param name="viewpoint_coverage_efficiency" value="0.58" />
+    <param name="viewpoint_min_separation" value="1.30" />
+    <param name="viewpoint_coverage_target" value="0.92" />
+    <param name="room_separation_clearance" value="0.40" />
+    <param name="minimum_room_core_area" value="0.20" />
+    <param name="tsp_exact_limit" value="10" />
+    <param name="start_delay" value="6.0" />
+    <param name="dwell_time" value="0.20" />
+    <param name="scan_rotation_timeout" value="2.5" />
+    <param name="waypoint_timeout" value="10.0" />
+    <param name="waypoint_progress_distance" value="0.04" />
+    <param name="waypoint_progress_yaw" value="0.08" />
+    <param name="position_tolerance" value="0.16" />
+    <param name="altitude_tolerance" value="0.09" />
+    <param name="yaw_tolerance" value="0.20" />
+    <param name="minimum_ceiling_clearance" value="0.30" />
+    <param name="flight_obstacle_clearance" value="0.36" />
+    <param name="flight_vertical_margin" value="0.22" />
+    <param name="landing_column_clearance" value="0.30" />
+    <param name="landing_surface_tolerance" value="0.18" />
+    <param name="local_landing_search_radius" value="2.50" />
+    <param name="minimum_scan_waypoints" value="4" />
+    <param name="minimum_scan_anchors_per_altitude" value="4" />
+    <rosparam param="minimum_scan_anchors_by_altitude">[4, 1]</rosparam>
+    <param name="minimum_ready_scan_waypoints" value="3" />
+    <param name="minimum_ready_anchors_per_altitude" value="2" />
+    <rosparam param="minimum_ready_anchors_by_altitude">[3, 1]</rosparam>
+    <param name="low_gain_scan_limit" value="3" />
+    <param name="maximum_segment_replans" value="2" />
+    <param name="maximum_total_replans" value="8" />
+    <param name="maximum_route_rebuilds" value="3" />
+    <param name="route_rebuild_retry_limit" value="3" />
+    <param name="route_rebuild_retry_delay" value="1.20" />
+    <param name="minimum_tsp_scan_anchors" value="3" />
+    <param name="blocked_waypoint_lookahead" value="8" />
+    <param name="maximum_coverage_passes" value="2" />
+    <param name="maximum_local_rescan_anchors" value="3" />
+    <param name="task_commitment_blocked_limit" value="3" />
+    <param name="mapping_flight_speed" value="1.20" />
+    <param name="maximum_contact_recoveries" value="2" />
+    <param name="landing_xy_tolerance" value="0.20" />
+  </node>
+
+  <node if="$(arg autonomous_mapping)" name="hierarchical_exploration_manager"
+      pkg="tabv_autonomous_exploration" type="hierarchical_exploration_manager.py" output="screen">
+    <param name="upper_floor_z" value="3.0" />
+    <param name="lower_floor_z" value="0.0" />
+    <!-- 高于一楼地面 30cm 即认为仍处于跨层飞行，不能把控制权交还地面探索器。 -->
+    <param name="transition_airborne_height" value="0.30" />
+    <param name="transition_retry_seconds" value="30.0" />
+    <param name="transition_start_delay" value="5.0" />
+    <!-- 一楼和 TSP 已完成后，连续排除若干假楼梯候选时直接轮换候选，不重新补图。 -->
+    <param name="transition_candidate_retry_limit" value="4" />
+    <param name="transition_candidate_retry_delay_seconds" value="2.5" />
+    <!-- 楼梯视觉点可以提前登记，但必须等地面探索和房间 TSP 高空补扫完成后才验证。 -->
+    <param name="online_transition_enabled" value="false" />
+    <param name="defer_stair_validation_until_aerial_complete" value="true" />
+    <param name="raw_stair_hint_topic" value="/semantic/stair_hint" />
+    <param name="registered_stair_hint_topic" value="/duplex_mapping/registered_stair_hint" />
+    <param name="stair_hint_min_confidence" value="0.47" />
+    <param name="stair_hint_merge_radius" value="0.80" />
+    <param name="stair_hint_maximum_clusters" value="6" />
+    <param name="stair_hint_minimum_observations" value="1" />
+    <param name="online_transition_min_runtime" value="75.0" />
+    <param name="online_transition_min_known_cells" value="2800" />
+    <param name="online_transition_min_known_area" value="28.0" />
+    <param name="online_transition_min_survey_sites" value="2" />
+    <param name="online_transition_min_stable_seconds" value="6.0" />
+    <param name="online_transition_unknown_relaxation_ratio" value="1.5" />
+    <param name="online_transition_unknown_relaxation_cells" value="180" />
+    <param name="online_transition_retry_seconds" value="25.0" />
+    <!-- 严格几何候选出现后必须趁稀疏点云尚未衰减完成三视角确认。 -->
+    <param name="online_transition_confirmation_retry_seconds" value="2.5" />
+    <param name="online_transition_confirmation_window_seconds" value="20.0" />
+    <!-- 终端轨迹即使被保守碰撞检查拒绝，也可能已经真实落在二楼。此时连续使用
+         odom 高度、低垂直速度和下视 ToF 的约 20cm 地面距离修正楼层状态。 -->
+    <param name="transition_landing_confirmation_window_seconds" value="10.0" />
+    <param name="transition_landing_confirmation_samples" value="3" />
+    <param name="transition_landing_height_tolerance" value="0.22" />
+    <param name="transition_landing_expected_down_range" value="0.20" />
+    <param name="transition_landing_down_range_tolerance" value="0.18" />
+    <param name="transition_landing_max_vertical_speed" value="0.16" />
+    <param name="transition_landing_sensor_timeout" value="1.00" />
+    <param name="ground_control_authority_topic" value="/active_slam/control_enabled" />
+  </node>
+
+  <node name="cross_floor_route_planner" pkg="tabv_autonomous_exploration"
+      type="cross_floor_route_planner.py" output="screen">
+    <param name="ground_map_topic" value="/self_map/projected_map" />
+    <rosparam param="floor_map_topics">[/self_map/projected_map_floor0, /self_map/projected_map_floor1]</rosparam>
+    <param name="occupied_cloud_topic" value="/self_map/occupied_voxels" />
+    <param name="free_cloud_topic" value="/self_map/free_voxels" />
+    <param name="floor_cloud_topic" value="/self_map/floor_voxels" />
+    <!-- 近邻补全层可用于连通规划，但二楼最终落点只能由真实 ToF 地面点确认。 -->
+    <param name="measured_floor_cloud_topic" value="/self_map/measured_floor_voxels" />
+    <param name="mapping_completed_topic" value="/hybrid_mapping/completed" />
+    <param name="resolution" value="0.20" />
+    <param name="robot_radius" value="0.18" />
+    <param name="vertical_margin" value="0.15" />
+    <param name="transition_support_radius" value="0.34" />
+    <param name="stair_corridor_validation_tolerance" value="0.24" />
+    <param name="stair_corridor_clearance" value="0.18" />
+    <!-- 跨层路线完全来自在线自由/占据体素，不读取场景楼梯坐标或 Gazebo 模型名。 -->
+    <param name="transition_corridor_enabled" value="true" />
+    <param name="transition_corridor_resolution" value="0.24" />
+    <param name="transition_corridor_horizontal_inflation" value="1" />
+    <param name="transition_corridor_vertical_inflation" value="0" />
+    <param name="transition_corridor_max_expansions" value="30000" />
+    <param name="transition_corridor_endpoint_radius" value="1" />
+    <param name="transition_corridor_exit_height" value="0.48" />
+    <param name="transition_corridor_min_horizontal_travel" value="1.20" />
+    <param name="transition_corridor_min_horizontal_extent" value="0.80" />
+    <param name="transition_corridor_min_horizontal_levels" value="4" />
+    <param name="transition_corridor_min_horizontal_height_fraction" value="0.45" />
+    <param name="transition_corridor_max_vertical_run" value="0.90" />
+    <!-- 末段只在完成多段真实爬升并接近上层后启用，落点必须位于当前楼梯附近。 -->
+    <param name="transition_terminal_min_probe_stages" value="2" />
+    <param name="transition_terminal_max_floor_gap" value="0.70" />
+    <param name="transition_terminal_landing_radius" value="1.80" />
+    <param name="transition_terminal_min_landing_goals" value="4" />
+    <param name="transition_terminal_max_corridor_cost" value="3.20" />
+    <param name="transition_terminal_max_descent" value="0.18" />
+    <!-- 最终落点不能只靠楼板边缘一侧的少量点云。使用更大的真实测量邻域，
+         要求四个方向都有连续支撑且质心接近候选中心。 -->
+    <param name="transition_terminal_landing_support_radius" value="0.45" />
+    <param name="transition_terminal_landing_min_support_points" value="40" />
+    <param name="transition_terminal_landing_min_support_quadrants" value="4" />
+    <param name="transition_terminal_landing_min_points_per_quadrant" value="6" />
+    <param name="transition_terminal_landing_max_support_bias" value="0.08" />
+    <!-- 已离地后的续段只能使用当前悬停点附近的新证据，禁止下降后横穿房间追逐
+         远处家具/墙面形成的伪支撑剖面。 -->
+    <param name="transition_probe_continuation_goal_radius" value="1.80" />
+    <param name="transition_probe_continuation_path_radius" value="2.20" />
+    <param name="transition_probe_continuation_max_descent" value="0.18" />
+    <!-- 首轮保持严格局部范围；连续扫描仍没有续段时最多扩到 2.4/2.8m，
+         仍只接受真实观测自由体素且禁止下降追逐远处伪支撑。 -->
+    <param name="transition_probe_retry_radius_growth" value="0.30" />
+    <param name="transition_probe_continuation_max_goal_radius" value="2.40" />
+    <param name="transition_probe_continuation_max_path_radius" value="2.80" />
+    <param name="inferred_surface_free_radius" value="0.20" />
+    <param name="inferred_surface_min_free_points" value="2" />
+    <!-- 看不到二楼落点时，按实时台阶/坡面支撑分段升高并滚动重规划。 -->
+    <param name="transition_probe_enabled" value="true" />
+    <param name="transition_probe_min_surface_rise" value="0.16" />
+    <param name="transition_probe_min_support_drop" value="0.32" />
+    <param name="transition_probe_max_support_drop" value="0.90" />
+    <param name="transition_probe_support_radius" value="0.18" />
+    <param name="transition_probe_min_vertical_gain" value="0.28" />
+    <param name="transition_probe_max_vertical_gain" value="0.95" />
+    <param name="transition_probe_path_cost_weight" value="0.04" />
+    <param name="transition_probe_profile_radius" value="1.20" />
+    <param name="transition_probe_profile_min_cells" value="12" />
+    <param name="transition_probe_profile_min_levels" value="5" />
+    <param name="transition_probe_profile_min_span" value="0.40" />
+    <param name="transition_probe_profile_max_residual" value="0.10" />
+    <param name="transition_probe_profile_min_width_stddev" value="0.22" />
+    <param name="transition_probe_profile_min_longitudinal_extent" value="0.85" />
+    <param name="transition_probe_profile_min_longitudinal_bins" value="5" />
+    <param name="transition_probe_profile_min_samples_per_longitudinal_bin" value="2" />
+    <param name="transition_probe_profile_max_height_reversal" value="0.07" />
+    <param name="transition_probe_profile_min_well_supported_levels" value="4" />
+    <param name="transition_probe_profile_min_samples_per_height_level" value="2" />
+    <param name="transition_probe_profile_max_height_level_fraction" value="0.55" />
+    <param name="transition_probe_profile_min_height_level_entropy" value="0.68" />
+    <!-- 60° 稀疏 ToF 有时只保留楼梯的一条纵向窄带；该回退仍强制三视角确认。 -->
+    <param name="transition_probe_linear_profile_enabled" value="true" />
+    <param name="transition_probe_linear_profile_min_cells" value="6" />
+    <param name="transition_probe_linear_profile_min_span" value="0.50" />
+    <param name="transition_probe_linear_profile_max_width_stddev" value="0.16" />
+    <param name="transition_probe_linear_profile_min_longitudinal_extent" value="0.95" />
+    <param name="transition_probe_linear_profile_min_samples_per_longitudinal_bin" value="1" />
+    <param name="transition_probe_linear_profile_max_height_reversal" value="0.08" />
+    <param name="transition_probe_linear_profile_min_longitudinal_gain" value="0.40" />
+    <!-- 楼顶只剩少量台阶时，不再强求又出现 0.5 m 的完整剖面；但候选必须
+         紧邻当前悬停点、继续增高并形成局部连续支撑簇。 -->
+    <param name="transition_terminal_probe_radius" value="1.35" />
+    <param name="transition_terminal_probe_min_support_gain" value="0.08" />
+    <param name="transition_terminal_probe_neighborhood_radius" value="0.60" />
+    <param name="transition_terminal_probe_min_neighbors" value="4" />
+    <param name="transition_terminal_probe_min_extent" value="0.36" />
+    <param name="transition_terminal_probe_max_support_span" value="0.55" />
+    <param name="transition_terminal_probe_below_floor_tolerance" value="0.30" />
+    <param name="transition_terminal_probe_above_floor_tolerance" value="0.12" />
+    <!-- U 形楼梯在中间平台会转向；该回退只在完成两段真实爬升后启用，
+         并要求局部支撑同时具备多高度层和足够高度跨度。 -->
+    <param name="transition_continuation_min_support_above_current" value="0.04" />
+    <param name="transition_continuation_min_support_levels" value="3" />
+    <param name="transition_continuation_min_support_span" value="0.18" />
+    <param name="transition_continuation_support_level_resolution" value="0.10" />
+    <!-- 上视 ToF 已命中楼板/上一跑楼梯时，下一段必须先水平移出至少两个体素。 -->
+    <param name="transition_ceiling_escape_min_horizontal" value="0.48" />
+    <!-- 60° 水平视场需要在悬停点左右偏航，不能像全向激光一样原地等新点。 -->
+    <param name="transition_probe_dwell_seconds" value="4.60" />
+    <param name="transition_probe_retry_dwell_seconds" value="4.60" />
+    <!-- 高置信度视觉与实时 ToF 上升剖面已经联合确认后，30x40 ToF 在 2.8 秒内
+         可积累约 42 至 56 帧；缩短分段等待以尽快续接上楼，但仍给体素地图刷新时间。 -->
+    <param name="transition_probe_aggressive_dwell_seconds" value="2.80" />
+    <param name="transition_probe_scan_period_seconds" value="0.72" />
+    <param name="transition_probe_scan_yaw_step" value="0.45" />
+    <!-- 60° 水平视场完成第一段真实爬升后就必须按 60° 间隔转满一周。
+         U 形楼梯的下一跑可能已位于身后，等到两段后才全周扫描会在中间平台
+         连续两轮看不到支撑并过早返航。这里只改变悬停偏航，不改变安全位姿。 -->
+    <param name="transition_probe_turn_scan_min_stages" value="1" />
+    <param name="transition_probe_turn_scan_yaw_step" value="1.0471975512" />
+    <param name="transition_probe_max_stages" value="7" />
+    <param name="transition_probe_no_progress_replans" value="3" />
+    <param name="escape_flight_height" value="0.72" />
+    <param name="stair_detection_enabled" value="true" />
+    <param name="visual_stair_hint_enabled" value="true" />
+    <param name="visual_stair_hint_topic" value="/duplex_mapping/registered_stair_hint" />
+    <!-- 登记点用于补扫结束后召回候选；接近候选时必须优先读取实时框，避免
+         某个长期累计的历史误检永久压住当前位置真正的楼梯识别。 -->
+    <param name="live_visual_stair_hint_topic" value="/semantic/stair_hint" />
+    <!-- v2.1楼梯最佳检查点在可信验证集上的最大F1阈值。 -->
+    <param name="visual_stair_hint_min_confidence" value="0.47" />
+    <param name="visual_stair_hint_radius" value="2.50" />
+    <!-- 在线跨层规划每 25 秒重试一次；视觉提示至少跨过一个完整重试周期，避免
+         检测框刚在两次规划之间出现就被丢弃。提示仍必须由实时 ToF 几何复核。 -->
+    <param name="visual_stair_hint_timeout" value="30.0" />
+    <!-- 相机只需在接近前与 ToF 几何联合确认一次；地面接近、避障重试和重新建图
+         期间在同一 0.55m 区域保留 4 分钟证据。缓存不能单独产生路线。 -->
+    <param name="visual_stair_confirmation_memory_timeout" value="240.0" />
+    <param name="visual_stair_confirmation_count" value="2" />
+    <!-- 高于 0.75 的视觉框只有在当前 ToF 同时形成上升几何时才进入快速通道：
+         严格二维剖面一次联合观测即可提交，稀疏线性剖面仍保留第二个独立视角。 -->
+    <param name="visual_stair_aggressive_confidence" value="0.75" />
+    <param name="visual_stair_aggressive_confirmation_count" value="1" />
+    <param name="visual_stair_aggressive_sparse_confirmation_count" value="2" />
+    <!-- 首次视觉与 ToF 已共同确认后，保存从观察位置指向楼梯的方向。靠近后即使
+         检测框因视野过窄消失，也可在已观测自由体素内按短步长持续向前、向上。 -->
+    <param name="visual_stair_direction_commitment_enabled" value="true" />
+    <param name="visual_stair_direction_min_confidence" value="0.70" />
+    <param name="visual_stair_direction_min_forward" value="0.12" />
+    <param name="visual_stair_direction_max_forward" value="0.78" />
+    <param name="visual_stair_direction_max_lateral" value="0.42" />
+    <param name="visual_stair_direction_min_vertical_gain" value="0.16" />
+    <param name="visual_stair_direction_max_vertical_gain" value="0.56" />
+    <param name="visual_stair_direction_desired_forward" value="0.46" />
+    <param name="visual_stair_direction_desired_vertical_gain" value="0.38" />
+    <!-- 折返楼梯到达中间平台后不再强制沿入口视觉方向。只有高置信度视觉已经
+         与 ToF 联合确认且完成至少两段真实爬升，才从局部真实支撑点选择转向续段。 -->
+    <param name="transition_turn_commitment_enabled" value="true" />
+    <param name="transition_turn_commitment_min_probe_stages" value="2" />
+    <param name="transition_turn_commitment_min_confidence" value="0.78" />
+    <param name="transition_turn_commitment_min_horizontal" value="0.10" />
+    <param name="transition_turn_commitment_max_horizontal" value="1.65" />
+    <param name="transition_turn_commitment_min_vertical_gain" value="0.16" />
+    <param name="transition_turn_commitment_max_vertical_gain" value="0.78" />
+    <param name="transition_turn_commitment_desired_horizontal" value="1.05" />
+    <param name="transition_turn_commitment_desired_vertical_gain" value="0.46" />
+    <param name="transition_turn_commitment_min_support_relative_height" value="-0.12" />
+    <!-- 登记点至少连续出现六帧，才可与严格 ToF 剖面共同免除重复原地规划。 -->
+    <param name="visual_stair_registered_min_observations" value="6" />
+    <!-- 几何仍负责生成路线和独立视角确认；NanoDet 只提供一次否决门，禁止
+         从未被相机看成楼梯的家具/墙面候选触发起飞。关闭语义节点时同步关闭。 -->
+    <param name="transition_candidate_require_visual_confirmation"
+        value="$(arg enable_semantic_perception)" />
+    <param name="visual_stair_probe_bonus" value="1.20" />
+    <!--
+      稀疏ToF投影出的视觉中心通常落在楼梯前沿，而几何探测的shaft位于更高一级，
+      因此保留 2.5m 匹配半径；但已有稳定视觉点时必须在该邻域搜索首段上升剖面，
+      防止远处家具或破碎墙面以更高几何分数抢占候选。
+    -->
+    <param name="visual_stair_gate_when_available" value="true" />
+    <!-- 本场景是实体楼梯而非电梯井，禁用容易被墙角/楼板破洞触发的竖井捷径。 -->
+    <param name="vertical_shaft_transition_enabled" value="false" />
+    <param name="transition_candidate_confirmation_count" value="3" />
+    <param name="transition_candidate_confirmation_radius" value="0.55" />
+    <param name="transition_candidate_min_viewpoint_translation" value="0.65" />
+    <param name="transition_candidate_min_viewpoint_yaw" value="0.55" />
+    <param name="transition_candidate_confirmation_timeout" value="90.0" />
+    <!-- 同一纯几何候选经过足够多独立视角仍从未被 NanoDet 看成楼梯时，临时排除
+         该局部区域，避免稳定覆盖阶段无限重复规划同一个家具或墙角。 -->
+    <param name="transition_candidate_visual_rejection_count" value="6" />
+    <!-- 严格三维走廊/竖井在四个独立朝向均无视觉响应时即可否决；分段 ToF
+         支撑候选仍使用上面的六次门槛，避免把窄视场暂时漏检当成假楼梯。 -->
+    <param name="transition_strict_geometry_visual_rejection_count" value="4" />
+    <!-- 高空补扫结束后若候选还缺独立视角，由双模控制器主动原地转向采样；
+         不重新开放前沿 cmd_vel，也不依赖固定楼梯坐标。 -->
+    <param name="transition_confirmation_scan_yaw_step" value="0.70" />
+    <param name="transition_confirmation_scan_yaw_tolerance" value="0.12" />
+    <param name="transition_confirmation_scan_dwell_seconds" value="0.60" />
+    <param name="transition_confirmation_scan_max_steps" value="12" />
+    <param name="transition_confirmation_approach_distance" value="1.20" />
+    <param name="stair_detection_stride" value="0.24" />
+    <param name="stair_shaft_clearance" value="0.25" />
+    <param name="stair_free_evidence_radius" value="0.36" />
+    <param name="stair_min_free_bin_fraction" value="0.22" />
+    <param name="stair_min_upper_free_bins" value="1" />
+    <param name="stair_upper_free_min_height" value="0.08" />
+    <param name="stair_upper_approach_margin" value="0.20" />
+    <param name="stair_portal_search_radius" value="2.20" />
+    <param name="stair_portal_min_offset" value="1.15" />
+    <param name="stair_portal_alignment_cos" value="0.20" />
+    <param name="stair_floor_opening_radius" value="0.28" />
+    <param name="stair_portal_support_radius" value="0.24" />
+    <param name="stair_portal_min_support_points" value="8" />
+    <param name="stair_portal_min_support_quadrants" value="4" />
+    <param name="stair_portal_min_points_per_quadrant" value="2" />
+    <param name="stair_portal_max_support_bias" value="0.045" />
+    <param name="stair_allow_observed_upper_portal" value="true" />
+    <param name="stair_floor_height_tolerance" value="0.18" />
+    <param name="landing_surface_tolerance" value="0.18" />
+    <param name="stair_entry_height" value="0.64" />
+    <!-- 底部平台会被地面投影视为可支撑区域，但轮式底盘不能越过其前沿；
+         提前起飞后在 0.64 m 净空高度接入在线 ToF 上升走廊。 -->
+    <param name="transition_ground_takeoff_standoff" value="0.85" />
+    <!-- 终端自由体素竖升柱可能贴到栏杆/楼板唇边；从已实际到达的悬停柱
+         先升到楼面上方，再在逐点碰撞复核下横跨边缘。 -->
+    <param name="transition_terminal_hover_climb_clearance" value="0.30" />
+    <param name="transition_terminal_hover_climb_max_horizontal" value="0.90" />
+    <param name="stair_exit_height" value="0.58" />
+    <!-- 到达目标楼层且下视 ToF 连续看到近距离平台后锁定落点，禁止再次沿楼梯返航。
+         22cm高度窗覆盖最后一级踏步到平台的控制误差；仍必须同时满足近距离下视支撑。 -->
+    <param name="transition_upper_floor_commit_height_tolerance" value="0.22" />
+    <param name="transition_upper_floor_commit_max_down_range" value="0.45" />
+    <param name="transition_upper_floor_commit_samples" value="3" />
+    <param name="transition_upper_floor_commit_sensor_timeout" value="1.00" />
+    <!-- 完成至少两段真实爬升并进入楼顶0.8m范围后，最多五次保持高度全周扫描；
+         这相当于楼顶“目标承诺”，避免60°窄视场一时看不到出口就立即原路下楼。 -->
+    <param name="transition_upper_floor_rescue_height_margin" value="0.80" />
+    <param name="transition_upper_floor_rescue_min_probe_stages" value="2" />
+    <param name="transition_upper_floor_rescue_replan_limit" value="5" />
+    <param name="transition_upper_floor_rescue_dwell_seconds" value="5.20" />
+    <!-- 普通楼梯中段仍使用直梯范围；只有进入楼顶承诺区后才扩大候选、目标和
+         路径范围，以覆盖U形楼梯最后一次转向后位于侧后方的二楼平台。 -->
+    <param name="transition_upper_floor_rescue_goal_radius" value="3.60" />
+    <param name="transition_upper_floor_rescue_probe_radius" value="3.20" />
+    <param name="transition_upper_floor_rescue_path_radius" value="4.20" />
+    <param name="transition_upper_floor_rescue_landing_radius" value="3.60" />
+    <param name="transition_upper_floor_rescue_max_corridor_cost" value="5.00" />
+    <param name="stair_vertical_sample" value="0.14" />
+    <param name="stair_vertical_preserve_min" value="0.80" />
+    <param name="stair_vertical_preserve_xy" value="0.24" />
+    <param name="stair_probe_ceiling_clearance" value="0.32" />
+    <param name="stair_probe_blacklist_radius" value="1.35" />
+    <!-- 同一种几何证据失败后仍大范围抑制；不同证据链只对近乎重合的候选防抖，
+         避免错误严格走廊连带删除附近由实时 ToF 支撑的真实分段爬升入口。 -->
+    <param name="stair_probe_cross_source_blacklist_radius" value="0.30" />
+    <!-- 已完成真实爬升后，执行停滞先保留当前位置环视并局部续接两次；
+         只有硬净空受限或重试耗尽才沿已验证路线撤回。 -->
+    <param name="transition_stall_timeout" value="8.0" />
+    <!-- 正向上楼只容许 4cm 的体素量化回差；明显下降必须进入显式恢复或落地段。 -->
+    <param name="transition_forward_max_execution_descent" value="0.04" />
+    <param name="transition_stall_local_replan_limit" value="2" />
+    <!-- 航点间距约 12~24 cm，不要求机体中心精确压到每个离散点；高度容差不放宽。 -->
+    <param name="waypoint_tolerance" value="0.24" />
+    <param name="flight_tolerance" value="0.26" />
+    <param name="transition_recovery_flight_tolerance" value="0.32" />
+    <param name="goal_tolerance" value="0.38" />
+    <!-- 普通密集航点继续使用较大容差；只有最终落地柱收紧，确保机体真正移到
+         平台内部后才允许下降。 -->
+    <param name="transition_terminal_landing_xy_tolerance" value="0.12" />
+    <param name="transition_progress_distance" value="0.06" />
+    <param name="transition_progress_yaw" value="0.12" />
+    <param name="navigation_stall_timeout" value="12.0" />
+    <param name="navigation_stall_replan_limit" value="2" />
+    <param name="planning_timeout_seconds" value="12.0" />
+    <param name="max_expansions" value="60000" />
+    <param name="min_flight_height" value="0.48" />
+    <param name="max_flight_height" value="1.88" />
+    <param name="flight_height_step" value="0.20" />
+    <rosparam param="ground_heights">[0.0, 3.0]</rosparam>
+    <param name="ground_speed" value="1.10" />
+    <param name="flight_speed" value="1.80" />
+    <param name="vertical_speed" value="0.78" />
+    <param name="ground_move_w" value="18.0" />
+    <param name="hover_w" value="60.0" />
+    <param name="flight_move_w" value="72.0" />
+    <param name="battery_wh" value="29.97" />
+    <param name="time_weight" value="0.35" />
+    <param name="energy_weight" value="0.45" />
+    <param name="risk_weight" value="0.15" />
+    <param name="switch_weight" value="0.05" />
+    <param name="energy_reference_wh" value="0.50" />
+    <param name="reserve_soc" value="0.15" />
+    <param name="bspline_enabled" value="true" />
+    <param name="bspline_spacing" value="0.12" />
+    <param name="bspline_corner_radius" value="0.10" />
+    <param name="ground_max_accel" value="0.65" />
+    <param name="flight_max_accel" value="1.20" />
+    <param name="flight_max_lateral_accel" value="1.10" />
+  </node>
+
+  <node name="mission_energy_monitor" pkg="tabv_autonomous_exploration"
+      type="mission_energy_monitor.py" output="screen">
+    <param name="ground_idle_w" value="8.0" />
+    <param name="ground_move_w" value="18.0" />
+    <param name="hover_w" value="60.0" />
+    <param name="flight_move_w" value="72.0" />
+    <param name="battery_wh" value="29.97" />
+  </node>
+
+  <node if="$(arg rviz)" name="rviz" pkg="rviz" type="rviz"
+      args="-d $(find tabv_autonomous_exploration)/rviz/tabv_autonomy.rviz"
+      launch-prefix="bash -c 'until rosservice info /gazebo/get_world_properties &gt;/dev/null 2&gt;&amp;1; do sleep 0.5; done; exec &quot;$0&quot; &quot;$@&quot;'" />
+</launch>

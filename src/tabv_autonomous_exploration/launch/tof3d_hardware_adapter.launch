@@ -1,0 +1,48 @@
+<launch>
+  <!--
+    实机驱动契约：sensor_msgs/Image/32FC1，30 行 x 40 列，单位米，NaN 表示未知，
+    header.stamp 必须是实际测距时刻。数组第 0 行为视场上边缘，第 0 列为左边缘。
+  -->
+  <arg name="range_image_topic" default="/tof3d/range_image" />
+  <arg name="tof_frame" default="laser3d_link" />
+  <arg name="mapping_cloud_topic" default="/points2" />
+  <arg name="scan_topic" default="/scan" />
+
+  <node name="tof_range_image_decoder" pkg="tabv_autonomous_exploration"
+      type="tof_range_image_decoder.py" output="screen">
+    <param name="input_topic" value="$(arg range_image_topic)" />
+    <param name="raw_output_topic" value="/tof3d/points_raw" />
+    <param name="filtered_output_topic" value="/tof3d/points_filtered" />
+    <param name="visualization_output_topic" value="/tof3d/return_visualization" />
+    <param name="visualization_scale" value="12" />
+    <param name="mapping_output_topic" value="$(arg mapping_cloud_topic)" />
+    <param name="output_frame" value="$(arg tof_frame)" />
+    <param name="width" value="40" />
+    <param name="height" value="30" />
+    <param name="horizontal_fov_deg" value="60.0" />
+    <param name="vertical_fov_deg" value="60.0" />
+    <param name="range_min" value="0.15" />
+    <param name="range_max" value="10.0" />
+    <param name="mapping_max_range" value="6.0" />
+    <param name="base_neighbor_distance" value="0.06" />
+    <param name="neighbor_distance_scale" value="1.65" />
+    <param name="minimum_spatial_neighbors" value="1" />
+    <param name="far_minimum_spatial_neighbors" value="2" />
+    <param name="far_neighbor_distance" value="3.5" />
+  </node>
+
+  <node name="tof_planar_scan_projection" pkg="tabv_autonomous_exploration"
+      type="tof_planar_scan_projection.py" output="screen">
+    <param name="input_topic" value="/tof3d/points_raw" />
+    <param name="output_topic" value="$(arg scan_topic)" />
+    <param name="bins" value="120" />
+    <param name="angle_min" value="-0.5235987756" />
+    <param name="angle_max" value="0.5235987756" />
+    <param name="range_min" value="0.15" />
+    <param name="range_max" value="10.0" />
+    <param name="scan_time" value="0.05" />
+    <param name="min_z" value="-0.06" />
+    <param name="max_z" value="0.30" />
+    <param name="interpolate_surfaces" value="true" />
+  </node>
+</launch>

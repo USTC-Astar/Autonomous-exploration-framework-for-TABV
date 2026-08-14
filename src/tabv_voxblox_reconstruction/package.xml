@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>tabv_voxblox_reconstruction</name>
+  <version>0.1.0</version>
+  <description>Integrate sparse 3D ToF observations into a Voxblox TSDF mesh for TABV exploration.</description>
+
+  <maintainer email="zzs@163.com">USTC-Astar</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>voxblox_msgs</depend>
+
+  <exec_depend>gazebo_ros</exec_depend>
+  <exec_depend>tabv_autonomous_exploration</exec_depend>
+  <exec_depend>nodelet</exec_depend>
+  <exec_depend>pcl_ros</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rviz</exec_depend>
+  <exec_depend>voxblox_ros</exec_depend>
+  <exec_depend>voxblox_rviz_plugin</exec_depend>
+
+  <test_depend>python3-yaml</test_depend>
+
+  <export />
+</package>

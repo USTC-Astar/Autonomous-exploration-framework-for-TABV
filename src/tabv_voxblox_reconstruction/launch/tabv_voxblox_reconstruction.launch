@@ -1,0 +1,61 @@
+<launch>
+  <arg name="gazebo_gui" default="false" />
+  <arg name="rviz" default="true" />
+  <arg name="autonomous_mapping" default="true" />
+  <arg name="output_dir" default="/tmp/tabv_reconstruction" />
+  <arg name="voxblox_config" default="$(find tabv_voxblox_reconstruction)/config/voxblox_sparse_tof.yaml" />
+  <arg name="enable_semantic_perception" default="true" />
+  <arg name="nanodet_model" default="$(optenv NANODET_ONNX_MODEL)" />
+  <arg name="nanodet_class_names" default="$(optenv NANODET_CLASS_NAMES person,cat,dog,stair)" />
+  <arg name="semantic_dynamic_filter_enabled"
+      default="$(optenv SEMANTIC_DYNAMIC_FILTER_ENABLED false)" />
+
+  <!--
+    自主探索包负责场景、机器人、传感器和地空遍历。它的轻量体素图仅供在线规划；
+    最终三维重建由下方 Voxblox 的 TSDF 融合和 Marching Cubes 网格生成完成。
+  -->
+  <include file="$(find tabv_autonomous_exploration)/launch/tabv_autonomous_exploration.launch">
+    <arg name="gui" value="$(arg gazebo_gui)" />
+    <arg name="rviz" value="false" />
+    <arg name="autonomous_mapping" value="$(arg autonomous_mapping)" />
+    <arg name="enable_semantic_perception" value="$(arg enable_semantic_perception)" />
+    <arg name="nanodet_model" value="$(arg nanodet_model)" />
+    <arg name="nanodet_class_names" value="$(arg nanodet_class_names)" />
+    <arg name="semantic_dynamic_filter_enabled"
+        value="$(arg semantic_dynamic_filter_enabled)" />
+  </include>
+
+  <!--
+    ToF 转换节点已经利用 30x40 的组织结构做随距离变化的邻域过滤。这里仅做体素降采样；
+    固定 16 cm 半径会把约 6 m 外的正常稀疏墙面误删，因此不再串联 RadiusOutlierRemoval。
+  -->
+  <node pkg="nodelet" type="nodelet" name="voxblox_voxel_filter"
+      args="standalone pcl/VoxelGrid" output="screen">
+    <remap from="~input" to="/points2" />
+    <remap from="~output" to="/tabv/mapping/voxblox_points_filtered" />
+    <rosparam>
+      filter_field_name: ''
+      leaf_size: 0.06
+    </rosparam>
+  </node>
+
+  <node pkg="voxblox_ros" type="tsdf_server" name="voxblox_node"
+      output="screen" args="-alsologtostderr" clear_params="true">
+    <remap from="pointcloud" to="/tabv/mapping/voxblox_points_filtered" />
+    <rosparam command="load" file="$(arg voxblox_config)" />
+    <param name="mesh_filename" value="$(arg output_dir)/tabv_reconstruction.ply" />
+  </node>
+
+  <node pkg="tabv_voxblox_reconstruction" type="voxblox_map_exporter.py"
+      name="voxblox_map_exporter" output="screen">
+    <param name="output_dir" value="$(arg output_dir)" />
+    <param name="completion_topic" value="/duplex_mapping/completed" />
+    <param name="voxel_size" value="0.12" />
+    <param name="source_scene" value="tabv_autonomous_exploration/tabv_duplex.world" />
+    <param name="auto_export" value="$(arg autonomous_mapping)" />
+  </node>
+
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="tabv_reconstruction_rviz"
+      args="-d $(find tabv_voxblox_reconstruction)/rviz/tabv_reconstruction.rviz"
+      launch-prefix="bash -c 'until rosservice info /voxblox_node/generate_mesh &gt;/dev/null 2&gt;&amp;1; do sleep 0.5; done; exec &quot;$0&quot; &quot;$@&quot;'" />
+</launch>

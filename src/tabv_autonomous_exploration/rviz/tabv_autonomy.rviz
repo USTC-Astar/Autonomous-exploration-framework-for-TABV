@@ -1,0 +1,302 @@
+Panels:
+  - Class: rviz/Displays
+    Help Height: 70
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Self 3D Map1
+        - /Ground Projection1
+        - /Energy-Aware Path1
+      Splitter Ratio: 0.56
+    Tree Height: 720
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.22
+      Cell Size: 1
+      Class: rviz/Grid
+      Color: 110; 115; 120
+      Enabled: true
+      Line Style:
+        Line Width: 0.02
+        Value: Lines
+      Name: Ground Grid
+      Normal Cell Count: 0
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Plane: XY
+      Plane Cell Count: 30
+      Reference Frame: map
+      Value: true
+    - Alpha: 0.28
+      Class: rviz/Map
+      Color Scheme: map
+      Draw Behind: true
+      Enabled: true
+      Name: Active Floor Projection
+      Topic: /self_map/projected_map
+      Unreliable: false
+      Use Timestamp: false
+      Value: true
+    - Alpha: 0.46
+      Class: rviz/Map
+      Color Scheme: map
+      Draw Behind: true
+      Enabled: true
+      Name: First Floor Projection
+      Topic: /self_map/projected_map_floor0
+      Unreliable: false
+      Use Timestamp: false
+      Value: true
+    - Alpha: 0.58
+      Class: rviz/Map
+      Color Scheme: map
+      Draw Behind: true
+      Enabled: true
+      Name: Second Floor Projection
+      Topic: /self_map/projected_map_floor1
+      Unreliable: false
+      Use Timestamp: false
+      Value: true
+    - Alpha: 0.72
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 5.9
+        Min Value: 0
+        Value: false
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz/PointCloud2
+      Color: 80; 185; 255
+      Color Transformer: AxisColor
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Min Color: 0; 0; 0
+      Name: Self 3D Map
+      Position Transformer: XYZ
+      Queue Size: 2
+      Selectable: true
+      Size (Pixels): 2
+      Size (m): 0.102
+      Style: Boxes
+      Topic: /self_map/surface_voxels
+      Unreliable: false
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: true
+    - Alpha: 1
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: 0
+        Value: false
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz/PointCloud2
+      Color: 239; 41; 41
+      Color Transformer: FlatColor
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Min Color: 0; 0; 0
+      Name: 3D ToF Raw Returns
+      Position Transformer: XYZ
+      Queue Size: 2
+      Selectable: true
+      Size (Pixels): 4
+      Size (m): 0.025
+      Style: Points
+      Topic: /tof3d/points_raw
+      Unreliable: false
+      Use Fixed Frame: true
+      Use rainbow: false
+      Value: true
+    - Alpha: 1
+      Class: rviz/RobotModel
+      Collision Enabled: false
+      Enabled: true
+      Links:
+        All Links Enabled: true
+        Expand Joint Details: false
+        Expand Link Details: false
+        Expand Tree: false
+      Name: Robot
+      Robot Description: robot_description
+      TF Prefix: ""
+      Update Interval: 0
+      Value: true
+      Visual Enabled: true
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz/Path
+      Color: 255; 190; 40
+      Enabled: true
+      Head Diameter: 0.18
+      Head Length: 0.25
+      Length: 0.25
+      Line Style: Billboards
+      Line Width: 0.016
+      Name: Ground Exploration Path
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0.10
+      Pose Color: 255; 190; 40
+      Pose Style: None
+      Radius: 0.03
+      Shaft Diameter: 0.08
+      Shaft Length: 0.18
+      Topic: /active_slam/path
+      Unreliable: false
+      Value: true
+    - Alpha: 0.9
+      Buffer Length: 1
+      Class: rviz/Path
+      Color: 65; 185; 255
+      Enabled: true
+      Head Diameter: 0.18
+      Head Length: 0.25
+      Length: 0.25
+      Line Style: Billboards
+      Line Width: 0.030
+      Name: Aerial Mapping Path
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0.03
+      Pose Color: 65; 185; 255
+      Pose Style: None
+      Radius: 0.03
+      Shaft Diameter: 0.08
+      Shaft Length: 0.18
+      Topic: /hybrid_mapping/aerial_path
+      Unreliable: false
+      Value: true
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz/Path
+      Color: 40; 235; 105
+      Enabled: true
+      Head Diameter: 0.20
+      Head Length: 0.28
+      Length: 0.28
+      Line Style: Billboards
+      Line Width: 0.022
+      Name: Energy-Aware Path
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0.08
+      Pose Color: 40; 235; 105
+      Pose Style: None
+      Radius: 0.03
+      Shaft Diameter: 0.09
+      Shaft Length: 0.20
+      Topic: /bimodal/global_path
+      Unreliable: false
+      Value: true
+    - Class: rviz/MarkerArray
+      Enabled: true
+      Marker Topic: /bimodal/path_markers
+      Name: Ground Flight Segments
+      Namespaces:
+        bimodal_path: true
+      Queue Size: 2
+      Value: true
+    - Class: rviz/MarkerArray
+      Enabled: true
+      Marker Topic: /active_slam/frontiers
+      Name: Frontier Clusters
+      Namespaces:
+        active_frontiers: true
+        flight_frontiers: true
+      Queue Size: 2
+      Value: true
+    - Class: rviz/MarkerArray
+      Enabled: true
+      Marker Topic: /duplex_mapping/registered_stair_markers
+      Name: Registered Stair Candidate
+      Namespaces:
+        registered_stair: true
+      Queue Size: 2
+      Value: true
+    - Class: rviz/Image
+      Enabled: true
+      Image Topic: /semantic/stair_detection_image
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: Stair Detection Camera
+      Normalize Range: true
+      Queue Size: 2
+      Transport Hint: raw
+      Unreliable: false
+      Value: true
+    - Class: rviz/Image
+      Enabled: true
+      Image Topic: /tof3d/return_visualization
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: 3D ToF Point Return View
+      Normalize Range: true
+      Queue Size: 2
+      Transport Hint: raw
+      Unreliable: false
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 40; 43; 47
+    Fixed Frame: map
+    Frame Rate: 20
+  Name: root
+  Tools:
+    - Class: rviz/Interact
+      Hide Inactive Objects: true
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+    - Class: rviz/FocusCamera
+    - Class: rviz/Measure
+    - Class: rviz/SetGoal
+      Topic: /move_base_simple/goal
+    - Class: rviz/PublishPoint
+      Single click: true
+      Topic: /clicked_point
+  Value: true
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 12.0
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.06
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Focal Point:
+        X: 4.0
+        Y: 0.0
+        Z: 2.2
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.01
+      Pitch: 0.62
+      Target Frame: map
+      Value: Orbit (rviz)
+      Yaw: 0.82
+    Saved: ~
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 960
+  Hide Left Dock: false
+  Hide Right Dock: true
+  Width: 1500
+  X: 60
+  Y: 40

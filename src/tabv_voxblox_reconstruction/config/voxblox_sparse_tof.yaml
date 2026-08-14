@@ -1,0 +1,45 @@
+# Indoor Cat TABV 的坐标原点由控制器发布为 odom -> base_footprint。
+world_frame: odom
+use_tf_transforms: true
+
+# 30x40 ToF 标称 10 m，但 6 m 外垂直点距已经超过 20 cm，只用于预警而不写入表面。
+min_ray_length_m: 0.15
+max_ray_length_m: 6.0
+# TF 来自仿真真值里程计，不积压旧帧；机器人转弯时旧点云排队会把墙和地板拖成多层碎片。
+pointcloud_queue_size: 1
+min_time_between_msgs_sec: 0.10
+
+# 12 cm 体素更接近远处稀疏射线间距，可减少墙面的棋盘孔洞，同时仍能保留普通楼梯踏步。
+# 两个体素宽度的截断带用于融合相邻朝向，避免把楼板背面抹成过厚的伪表面。
+tsdf_voxel_size: 0.12
+tsdf_voxels_per_side: 16
+truncation_distance: 0.24
+# merged 会先合并同一帧命中的体素；配合 anti_grazing 可减少物体边缘后的拉丝和碎片。
+method: merged
+integration_order_mode: sorted
+anti_grazing: true
+voxel_carving_enabled: true
+
+# 仿真射线没有测距噪声，但仍保留 TSDF 零交叉后的权重衰减，抑制墙后的虚假表面。
+use_const_weight: false
+use_weight_dropoff: true
+use_symmetric_weight_dropoff: false
+weight_ray_by_range: false
+max_weight: 100.0
+clearing_ray_weight_factor: 0.05
+
+# 动态点已在语义层排除；两次静态融合即可生成网格，减少稀疏 ToF 表面的碎片和孔洞。
+update_mesh_every_n_sec: 1.0
+mesh_min_weight: 2.0
+# 无 RGB 输入时使用基于法线的灰度光照，比高度彩虹色更容易辨认墙面和家具形状。
+color_mode: lambert
+publish_pointclouds: true
+publish_pointclouds_on_update: false
+publish_slices: false
+publish_tsdf_info: false
+publish_tsdf_map: false
+publish_map_every_n_sec: 0.0
+use_freespace_pointcloud: false
+allow_clear: true
+enable_icp: false
+verbose: false

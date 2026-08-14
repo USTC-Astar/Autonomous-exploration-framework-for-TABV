@@ -1,0 +1,1395 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="cat_tabv_duplex_east_ns">
+    <gravity>0 0 -9.81</gravity>
+    <physics type="ode"><max_step_size>0.002</max_step_size><real_time_update_rate>500</real_time_update_rate></physics>
+    <scene><ambient>0.34 0.36 0.42 1</ambient><background>0.055 0.070 0.095 1</background><shadows>false</shadows></scene>
+    <light name="sun" type="directional"><cast_shadows>false</cast_shadows><pose>0 0 8 0 0 0</pose>
+      <diffuse>0.62 0.65 0.72 1</diffuse><specular>0.10 0.11 0.14 1</specular><direction>-0.4 0.2 -1</direction>
+    </light>
+    <light name="floor0_light" type="point"><pose>0 0 2.4 0 0 0</pose><diffuse>0.58 0.60 0.65 1</diffuse><attenuation><range>15</range><constant>0.55</constant><linear>0.035</linear><quadratic>0.002</quadratic></attenuation></light>
+    <light name="floor1_light" type="point"><pose>0 0 5.4 0 0 0</pose><diffuse>0.55 0.58 0.65 1</diffuse><attenuation><range>15</range><constant>0.57</constant><linear>0.035</linear><quadratic>0.002</quadratic></attenuation></light>
+    
+    <model name="ground_slab">
+      <static>true</static>
+      <pose>0.000 0.000 -0.075 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>10.0 8.0 0.15</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>10.0 8.0 0.15</size></box></geometry>
+          <material><ambient>0.16 0.17 0.20 1</ambient><diffuse>0.16 0.17 0.20 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="upper_slab_west">
+      <static>true</static>
+      <pose>-1.245 0.000 2.925 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>7.51 8.0 0.15</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>7.51 8.0 0.15</size></box></geometry>
+          <material><ambient>0.15 0.19 0.27 0.12</ambient><diffuse>0.15 0.19 0.27 0.12</diffuse></material>
+          <transparency>0.93</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="upper_slab_east">
+      <static>true</static>
+      <pose>4.865 0.000 2.925 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.2699999999999996 8.0 0.15</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.2699999999999996 8.0 0.15</size></box></geometry>
+          <material><ambient>0.15 0.19 0.27 0.12</ambient><diffuse>0.15 0.19 0.27 0.12</diffuse></material>
+          <transparency>0.93</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="upper_slab_south">
+      <static>true</static>
+      <pose>3.620 -2.925 2.925 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>2.22 2.15 0.15</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.22 2.15 0.15</size></box></geometry>
+          <material><ambient>0.15 0.19 0.27 0.12</ambient><diffuse>0.15 0.19 0.27 0.12</diffuse></material>
+          <transparency>0.93</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="upper_slab_north">
+      <static>true</static>
+      <pose>3.620 2.925 2.925 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>2.22 2.15 0.15</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.22 2.15 0.15</size></box></geometry>
+          <material><ambient>0.15 0.19 0.27 0.12</ambient><diffuse>0.15 0.19 0.27 0.12</diffuse></material>
+          <transparency>0.93</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_north_outer">
+      <static>true</static>
+      <pose>0.000 4.000 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>10.0 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>10.0 0.1 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_south_outer">
+      <static>true</static>
+      <pose>0.000 -4.000 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>10.0 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>10.0 0.1 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_west_outer">
+      <static>true</static>
+      <pose>-5.000 0.000 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.1 8.0 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 8.0 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_east_outer">
+      <static>true</static>
+      <pose>5.000 0.000 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.1 8.0 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 8.0 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_north_corridor_0">
+      <static>true</static>
+      <pose>-4.025 0.700 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>1.9500000000000002 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.9500000000000002 0.1 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_north_corridor_1">
+      <static>true</static>
+      <pose>-0.500 0.700 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>2.9 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.9 0.1 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_north_corridor_2">
+      <static>true</static>
+      <pose>2.200 0.700 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.30000000000000027 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.30000000000000027 0.1 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_south_corridor_0">
+      <static>true</static>
+      <pose>-4.025 -0.700 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>1.9500000000000002 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.9500000000000002 0.1 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_south_corridor_1">
+      <static>true</static>
+      <pose>-0.500 -0.700 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>2.9 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.9 0.1 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_south_corridor_2">
+      <static>true</static>
+      <pose>2.200 -0.700 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.30000000000000027 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.30000000000000027 0.1 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_north_divider_0">
+      <static>true</static>
+      <pose>-0.480 2.350 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.1 3.3 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 3.3 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_0_south_divider_0">
+      <static>true</static>
+      <pose>-0.480 -2.350 1.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.1 3.3 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 3.3 2.8</size></box></geometry>
+          <material><ambient>0.20 0.23 0.28 1</ambient><diffuse>0.20 0.23 0.28 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_north_outer">
+      <static>true</static>
+      <pose>0.000 4.000 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>10.0 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>10.0 0.1 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_south_outer">
+      <static>true</static>
+      <pose>0.000 -4.000 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>10.0 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>10.0 0.1 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_west_outer">
+      <static>true</static>
+      <pose>-5.000 0.000 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.1 8.0 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 8.0 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_east_outer">
+      <static>true</static>
+      <pose>5.000 0.000 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.1 8.0 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 8.0 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_north_corridor_0">
+      <static>true</static>
+      <pose>-4.025 0.700 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>1.9500000000000002 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.9500000000000002 0.1 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_north_corridor_1">
+      <static>true</static>
+      <pose>-0.500 0.700 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>2.9 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.9 0.1 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_north_corridor_2">
+      <static>true</static>
+      <pose>2.200 0.700 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.30000000000000027 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.30000000000000027 0.1 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_south_corridor_0">
+      <static>true</static>
+      <pose>-4.025 -0.700 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>1.9500000000000002 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.9500000000000002 0.1 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_south_corridor_1">
+      <static>true</static>
+      <pose>-0.500 -0.700 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>2.9 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.9 0.1 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_south_corridor_2">
+      <static>true</static>
+      <pose>2.200 -0.700 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.30000000000000027 0.1 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.30000000000000027 0.1 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_north_divider_0">
+      <static>true</static>
+      <pose>-0.480 2.350 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.1 3.3 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 3.3 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="floor_1_south_divider_0">
+      <static>true</static>
+      <pose>-0.480 -2.350 4.400 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.1 3.3 2.8</size></box></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 3.3 2.8</size></box></geometry>
+          <material><ambient>0.24 0.29 0.37 1</ambient><diffuse>0.24 0.29 0.37 1</diffuse></material>
+          <transparency>0.68</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_1_00">
+      <static>true</static>
+      <pose>4.140 -1.215 0.075 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.15</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.15</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_1_01">
+      <static>true</static>
+      <pose>4.140 -0.945 0.150 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.3</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.3</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_1_02">
+      <static>true</static>
+      <pose>4.140 -0.675 0.225 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.44999999999999996</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.44999999999999996</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_1_03">
+      <static>true</static>
+      <pose>4.140 -0.405 0.300 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.6</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.6</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_1_04">
+      <static>true</static>
+      <pose>4.140 -0.135 0.375 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.75</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.75</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_1_05">
+      <static>true</static>
+      <pose>4.140 0.135 0.450 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.8999999999999999</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.8999999999999999</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_1_06">
+      <static>true</static>
+      <pose>4.140 0.405 0.525 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 1.05</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 1.05</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_1_07">
+      <static>true</static>
+      <pose>4.140 0.675 0.600 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 1.2</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 1.2</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_1_08">
+      <static>true</static>
+      <pose>4.140 0.945 0.675 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 1.3499999999999999</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 1.3499999999999999</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_1_09">
+      <static>true</static>
+      <pose>4.140 1.215 0.750 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 1.5</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 1.5</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_2_00">
+      <static>true</static>
+      <pose>3.100 1.215 1.575 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.1499999999999999</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.1499999999999999</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_2_01">
+      <static>true</static>
+      <pose>3.100 0.945 1.650 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.30000000000000004</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.30000000000000004</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_2_02">
+      <static>true</static>
+      <pose>3.100 0.675 1.725 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.44999999999999996</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.44999999999999996</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_2_03">
+      <static>true</static>
+      <pose>3.100 0.405 1.800 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.6000000000000001</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.6000000000000001</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_2_04">
+      <static>true</static>
+      <pose>3.100 0.135 1.875 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.75</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.75</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_2_05">
+      <static>true</static>
+      <pose>3.100 -0.135 1.950 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 0.8999999999999999</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 0.8999999999999999</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_2_06">
+      <static>true</static>
+      <pose>3.100 -0.405 2.025 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 1.0499999999999998</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 1.0499999999999998</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_2_07">
+      <static>true</static>
+      <pose>3.100 -0.675 2.100 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 1.2000000000000002</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 1.2000000000000002</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_2_08">
+      <static>true</static>
+      <pose>3.100 -0.945 2.175 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 1.3499999999999996</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 1.3499999999999996</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_tread_2_09">
+      <static>true</static>
+      <pose>3.100 -1.215 2.250 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.28200000000000003 1.5</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.28200000000000003 1.5</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_bottom_landing">
+      <static>true</static>
+      <pose>4.140 -1.580 0.035 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.46 0.07</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.46 0.07</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_middle_landing">
+      <static>true</static>
+      <pose>3.620 1.580 1.465 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>1.86 0.46 0.07</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.86 0.46 0.07</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_top_landing">
+      <static>true</static>
+      <pose>3.100 -1.580 2.965 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.82 0.46 0.07</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.82 0.46 0.07</size></box></geometry>
+          <material><ambient>0.24 0.105 0.045 1</ambient><diffuse>0.24 0.105 0.045 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_rail_post_m1.02_m1.2">
+      <static>true</static>
+      <pose>2.600 -1.200 3.420 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <material><ambient>0.045 0.055 0.075 1</ambient><diffuse>0.045 0.055 0.075 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_rail_post_m1.02_m0.4">
+      <static>true</static>
+      <pose>2.600 -0.400 3.420 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <material><ambient>0.045 0.055 0.075 1</ambient><diffuse>0.045 0.055 0.075 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_rail_post_m1.02_0.4">
+      <static>true</static>
+      <pose>2.600 0.400 3.420 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <material><ambient>0.045 0.055 0.075 1</ambient><diffuse>0.045 0.055 0.075 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_rail_post_m1.02_1.2">
+      <static>true</static>
+      <pose>2.600 1.200 3.420 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <material><ambient>0.045 0.055 0.075 1</ambient><diffuse>0.045 0.055 0.075 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_rail_post_1.02_m1.2">
+      <static>true</static>
+      <pose>4.640 -1.200 3.420 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <material><ambient>0.045 0.055 0.075 1</ambient><diffuse>0.045 0.055 0.075 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_rail_post_1.02_m0.4">
+      <static>true</static>
+      <pose>4.640 -0.400 3.420 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <material><ambient>0.045 0.055 0.075 1</ambient><diffuse>0.045 0.055 0.075 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_rail_post_1.02_0.4">
+      <static>true</static>
+      <pose>4.640 0.400 3.420 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <material><ambient>0.045 0.055 0.075 1</ambient><diffuse>0.045 0.055 0.075 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stair_rail_post_1.02_1.2">
+      <static>true</static>
+      <pose>4.640 1.200 3.420 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.07 0.07 0.84</size></box></geometry>
+          <material><ambient>0.045 0.055 0.075 1</ambient><diffuse>0.045 0.055 0.075 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="upper_stair_guard_0">
+      <static>true</static>
+      <pose>2.600 0.000 3.420 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.07 2.8 0.84</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.07 2.8 0.84</size></box></geometry>
+          <material><ambient>0.045 0.055 0.075 1</ambient><diffuse>0.045 0.055 0.075 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="upper_stair_guard_1">
+      <static>true</static>
+      <pose>4.640 0.000 3.420 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>0.07 2.8 0.84</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.07 2.8 0.84</size></box></geometry>
+          <material><ambient>0.045 0.055 0.075 1</ambient><diffuse>0.045 0.055 0.075 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="upper_stair_guard_2">
+      <static>true</static>
+      <pose>3.620 1.580 3.420 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        
+        <collision name="collision">
+          <geometry><box><size>1.98 0.07 0.84</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.8</mu><mu2>1.8</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>100</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.98 0.07 0.84</size></box></geometry>
+          <material><ambient>0.045 0.055 0.075 1</ambient><diffuse>0.045 0.055 0.075 1</diffuse></material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="f0_living_sofa">
+      <static>true</static>
+      <pose>-3.300 -2.680 0.000 0.0000 0.0000 0.0000</pose>
+      <include>
+        <uri>model://aws_robomaker_residential_Sofa_01</uri>
+      </include>
+    </model>
+
+    <model name="f0_dining_table">
+      <static>true</static>
+      <pose>0.850 1.780 0.000 0.0000 0.0000 1.5700</pose>
+      <include>
+        <uri>model://aws_robomaker_residential_KitchenTable_01</uri>
+      </include>
+    </model>
+
+    <model name="f0_kitchen_cabinet">
+      <static>true</static>
+      <pose>1.320 3.150 0.000 0.0000 0.0000 1.5700</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><mesh>
+            <uri>model://aws_robomaker_residential_KitchenCabinet_01/meshes/aws_KitchenCabinet_01_collision.DAE</uri>
+            <scale>0.5500 0.5500 0.5500</scale>
+          </mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh>
+            <uri>model://aws_robomaker_residential_KitchenCabinet_01/meshes/aws_KitchenCabinet_01_visual.DAE</uri>
+            <scale>0.5500 0.5500 0.5500</scale>
+          </mesh></geometry>
+          
+          <material>
+            <ambient>0.08 0.12 0.18 1</ambient><diffuse>0.08 0.12 0.18 1</diffuse>
+            <specular>0.06 0.06 0.06 1</specular>
+          </material>
+          <transparency>0.00</transparency>
+          <cast_shadows>true</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="f1_north_bed">
+      <static>true</static>
+      <pose>-3.350 2.650 3.000 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><mesh>
+            <uri>model://aws_robomaker_residential_Bed_01/meshes/aws_Bed_01_collision.DAE</uri>
+            <scale>1.0000 1.0000 1.0000</scale>
+          </mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh>
+            <uri>model://aws_robomaker_residential_Bed_01/meshes/aws_Bed_01_visual.DAE</uri>
+            <scale>1.0000 1.0000 1.0000</scale>
+          </mesh></geometry>
+          
+          <material>
+            <ambient>0.16 0.22 0.32 1</ambient><diffuse>0.16 0.22 0.32 1</diffuse>
+            <specular>0.06 0.06 0.06 1</specular>
+          </material>
+          <transparency>0.58</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="f1_south_bed">
+      <static>true</static>
+      <pose>-3.350 -2.650 3.000 0.0000 0.0000 3.1400</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><mesh>
+            <uri>model://aws_robomaker_residential_Bed_01/meshes/aws_Bed_01_collision.DAE</uri>
+            <scale>1.0000 1.0000 1.0000</scale>
+          </mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh>
+            <uri>model://aws_robomaker_residential_Bed_01/meshes/aws_Bed_01_visual.DAE</uri>
+            <scale>1.0000 1.0000 1.0000</scale>
+          </mesh></geometry>
+          
+          <material>
+            <ambient>0.16 0.22 0.32 1</ambient><diffuse>0.16 0.22 0.32 1</diffuse>
+            <specular>0.06 0.06 0.06 1</specular>
+          </material>
+          <transparency>0.58</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="f1_north_wardrobe">
+      <static>true</static>
+      <pose>-1.220 3.580 3.000 0.0000 0.0000 0.0000</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><mesh>
+            <uri>model://aws_robomaker_residential_Wardrobe_01/meshes/aws_Wardrobe_01_collision.DAE</uri>
+            <scale>1.0000 1.0000 1.0000</scale>
+          </mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh>
+            <uri>model://aws_robomaker_residential_Wardrobe_01/meshes/aws_Wardrobe_01_visual.DAE</uri>
+            <scale>1.0000 1.0000 1.0000</scale>
+          </mesh></geometry>
+          
+          <material>
+            <ambient>0.16 0.22 0.32 1</ambient><diffuse>0.16 0.22 0.32 1</diffuse>
+            <specular>0.06 0.06 0.06 1</specular>
+          </material>
+          <transparency>0.58</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <model name="f1_south_wardrobe">
+      <static>true</static>
+      <pose>-1.220 -3.580 3.000 0.0000 0.0000 3.1400</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><mesh>
+            <uri>model://aws_robomaker_residential_Wardrobe_01/meshes/aws_Wardrobe_01_collision.DAE</uri>
+            <scale>1.0000 1.0000 1.0000</scale>
+          </mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh>
+            <uri>model://aws_robomaker_residential_Wardrobe_01/meshes/aws_Wardrobe_01_visual.DAE</uri>
+            <scale>1.0000 1.0000 1.0000</scale>
+          </mesh></geometry>
+          
+          <material>
+            <ambient>0.16 0.22 0.32 1</ambient><diffuse>0.16 0.22 0.32 1</diffuse>
+            <specular>0.06 0.06 0.06 1</specular>
+          </material>
+          <transparency>0.58</transparency>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

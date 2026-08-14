@@ -1,0 +1,36 @@
+# Catkin build products.
+/build/
+/devel/
+/install/
+/logs/
+/.catkin_tools/
+
+# Runtime logs and generated maps.
+/runtime/
+/results/maps/*
+!/results/maps/.gitkeep
+!/results/maps/README.md
+
+# Python and test caches.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# ROS/Gazebo runtime files.
+*.bag
+*.bag.active
+*.log
+# 只忽略仓库根目录的崩溃转储；不能误伤 Voxblox 的 include/voxblox/core 源码。
+/core
+/core.*
+
+# Editors and local configuration.
+/.vscode/
+/.idea/
+*.swp
+*.swo
+*~
+.env
+.env.*
+!.env.example
